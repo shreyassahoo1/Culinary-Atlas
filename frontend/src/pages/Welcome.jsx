@@ -8,7 +8,7 @@ export default function Welcome() {
         <p className="eyebrow">A relational database of Indian regional cuisines</p>
         <h1>Welcome to Culinary Atlas</h1>
         <p className="lead">
-          Explore fifteen celebrated dishes from across India: their states, cuisines, ingredients,
+          Explore thirty celebrated dishes from across India: their states, cuisines, ingredients,
           recipes and the festivals and traditions behind them. Set your dietary preference and the
           allergen you avoid, and we will only show dishes that fit.
         </p>

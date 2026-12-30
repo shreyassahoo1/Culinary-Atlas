@@ -99,7 +99,8 @@ describe("Culinary Atlas user journey", () => {
 
   it("shows a restricted message for a dish hidden by the allergen setting (direct URL)", async () => {
     const listed = new Set((await apiJson("/api/dishes/filtered?diet=Any")).dishes.map((d) => d.dish_id));
-    const hiddenId = [201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215].find((i) => !listed.has(i));
+    const allIds = Array.from({ length: 30 }, (_, i) => 201 + i);
+    const hiddenId = allIds.find((i) => !listed.has(i));
     go(`/dishes/${hiddenId}`);
     mount();
     expect(await screen.findByText("Restricted result")).toBeTruthy();

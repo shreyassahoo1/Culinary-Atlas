@@ -5,10 +5,15 @@ import pytest
 
 from conftest import rows
 
-# Exactly the 15 names from the screenshot supplied with the project brief.
-ALLOWED = ["Pulihora", "Pika Pila with rice", "Masor Tenga", "Litti Chokha", "Goan Fish Curry", "Dhokla",
-           "Himachali Dham", "Bisi Bele Bath", "Puttu and Kadala Curry", "Indori Poha", "Puran Poli", "Eromba",
-           "Sarson da Saag with Makki di Roti", "Dal Baati Churma", "Ven Pongal"]
+# All 30 dishes from Culinary_Atlas_Dataset_Updated_9_Tables.xlsx (201..230).
+ALLOWED = [
+    "Pulihora", "Pika Pila with rice", "Masor Tenga", "Litti Chokha", "Goan Fish Curry",
+    "Dhokla", "Himachali Dham", "Bisi Bele Bath", "Puttu and Kadala Curry", "Indori Poha",
+    "Puran Poli", "Eromba", "Sarson da Saag with Makki di Roti", "Dal Baati Churma", "Ven Pongal",
+    "Chila", "Kadhi Pakora", "Dhuska", "Jadoh", "Bai",
+    "Smoked Pork with Bamboo Shoot", "Dalma", "Sel Roti", "Sarva Pindi", "Mui Borok",
+    "Banarasi Kachori", "Aloo ke Gutke", "Bhetki Paturi", "Rogan Josh", "Chole Bhature",
+]
 PW = "Spice1234"
 
 
@@ -196,12 +201,12 @@ def test_app_account_has_no_delete_or_dish_write_rights(app):
 
 
 # ================================================================ dishes
-def test_database_matches_screenshot_and_dropdown_lists_exactly_15(client, admin):
+def test_database_and_dropdown_list_exactly_30(client, admin):
     assert [r["dish_name"] for r in rows(admin, "SELECT dish_name FROM dishes ORDER BY dish_id")] == ALLOWED
     register(client)
     d = client.get("/api/dishes").get_json()
     assert [x["dish_name"] for x in d["dishes"]] == ALLOWED
-    assert d["counts"]["shown"] == 15
+    assert d["counts"]["shown"] == 30
 
 
 def test_invalid_dish_ids_rejected(client):
@@ -265,9 +270,9 @@ def ids_via_filtered(client):
     return {d["dish_id"] for d in client.get("/api/dishes/filtered").get_json()["dishes"]}
 
 
-def test_any_none_is_all_15_and_vegetarian_none_is_the_vegetarian_dishes(client, admin):
+def test_any_none_is_all_30_and_vegetarian_none_is_the_vegetarian_dishes(client, admin):
     register(client)
-    assert len(ids(client)) == 15
+    assert len(ids(client)) == 30
     set_prefs(client, "Vegetarian", "None")
     veg = {r["dish_id"] for r in rows(admin, "SELECT dish_id FROM dishes WHERE food_type='Vegetarian'")}
     assert ids(client) == veg
@@ -313,7 +318,7 @@ def test_counts_report_hidden_dishes_without_names(client, admin):
     register(client)
     set_prefs(client, "Any", "Milk")
     j = client.get("/api/dishes").get_json()
-    assert j["counts"]["hidden_by_allergen"] == 15 - len(expected_safe(admin, "Any", "Milk"))
+    assert j["counts"]["hidden_by_allergen"] == 30 - len(expected_safe(admin, "Any", "Milk"))
     assert j["counts"]["hidden_by_allergen"] > 0
 
 

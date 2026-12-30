@@ -35,7 +35,7 @@ From the project root (`culinary-atlas/`), with the virtual environment active:
 ```bash
 python database/db_tools.py setup     # creates DB, tables, audit triggers, least-privilege app account
 python database/db_tools.py import    # loads the 7 subject sheets from database/data/*.xlsx
-python database/db_tools.py status    # expect 15 / 15 / 15 / 27 / 63 / 15 / 15 rows, 0 users, 0 audit rows
+python database/db_tools.py status    # expect 30 / 30 / 30 / 46 / 162 / 30 / 30 rows, 0 users, 0 audit rows
 ```
 Both commands are **non-destructive and re-runnable**: they never drop or truncate anything and never touch
 `user_account` or `audit_log`, so registered users survive. The workbook's `USER_ACCOUNT` and `AUDIT_LOG` sheets are header-only and are not imported.
@@ -57,7 +57,7 @@ Open **http://localhost:5173**.
 
 ## 5. Tests
 ```bash
-# Backend: 42 tests against a throw-away database `culinary_atlas_test` built from the workbook
+# Backend: 47 tests against a throw-away database `culinary_atlas_test` built from the workbook
 cd backend && python -m pytest tests -q
 
 # UI journey (renders the real React app against a real Flask + MySQL): register, filter, view dish, logout, log back in
@@ -68,7 +68,7 @@ The tests never touch your real `culinary_atlas` database (they create and drop 
 ## 6. How the important rules are enforced
 | Rule | Where |
 |---|---|
-| Only the 15 dishes, no free text | `GET /api/dishes*` reads `dishes` from MySQL. The dropdown only *filters* that list. Detail lookup is by integer `dish_id` and unknown ids return 404. |
+| Only the 30 dishes, no free text | `GET /api/dishes*` reads `dishes` from MySQL. The dropdown only *filters* that list. Detail lookup is by integer `dish_id` and unknown ids return 404. |
 | Allergen **exclusion** (not just warning) | `backend/filtering.py`: SQL `NOT EXISTS` over `dish_ingredients → ingredients`, applied in the dish list, filtered list, dashboard suggestions **and** `GET /api/dishes/<id>` (403 "restricted" instead of details). The allergen always comes from the saved account, never from a request parameter. |
 | Unclear allergen info | An ingredient that is blank or not a recognised label (e.g. "Check local allergen labelling") makes the dish "unverified": it is never shown as safe while an allergen filter is active. |
 | Diet + allergen | ANDed. Diet uses `dishes.food_type` exactly as stored. |
@@ -81,7 +81,7 @@ The tests never touch your real `culinary_atlas` database (they create and drop 
 | Audit trail | Triggers on dishes, ingredients, dish_ingredients, recipes, heritage_notes, and on role/lock changes of `user_account`. The bulk import is deliberately not logged. |
 
 ## 7. Good to know
-* **Vegan / Eggetarian:** the workbook contains no dish with these food types (13 Vegetarian, 2 Non-vegetarian), so choosing them correctly shows an empty result. The app does not re-classify dishes.
-* **Allergen filter is deliberately strict:** while any allergen is selected, dishes that contain Coconut (allergen text "Check local allergen labelling") are hidden as unverified: Goan Fish Curry, Bisi Bele Bath, Puttu and Kadala Curry, Eromba.
+* **Vegan / Eggetarian:** the workbook contains no dish with these food types (23 Vegetarian, 7 Non-vegetarian), so choosing them correctly shows an empty result. The app does not re-classify dishes.
+* **Allergen filter is deliberately strict:** while any allergen is selected, dishes that contain Coconut (allergen text "Check local allergen labelling") are hidden as unverified: Goan Fish Curry, Bisi Bele Bath, Puttu and Kadala Curry, Eromba, Dalma, Bhetki Paturi.
 * This app does not guarantee medical safety. It says so on screen.
 * Production: set `SESSION_COOKIE_SECURE=1`, serve over HTTPS, build the frontend with `npm run build` and serve `frontend/dist` behind the same origin as `/api`.

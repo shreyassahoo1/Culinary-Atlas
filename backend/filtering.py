@@ -52,7 +52,7 @@ def list_dishes(cur, diet, allergen, limit=None, rotate=False):
     """Dishes matching the diet AND safe under the allergen filter, plus counts for the UI."""
     d_sql, d_params = diet_condition(diet)
     a_sql, a_params = safe_dish_condition(allergen)
-    order = "ORDER BY MOD(d.dish_id + DAYOFYEAR(CURDATE()), 17), d.dish_id" if rotate else "ORDER BY d.dish_id"
+    order = "ORDER BY MOD(d.dish_id + DAYOFYEAR(CURDATE()), 31), d.dish_id" if rotate else "ORDER BY d.dish_id"
     sql = f"{LIST_SELECT} WHERE {d_sql} AND {a_sql} {order}"
     params = d_params + a_params
     if limit:
